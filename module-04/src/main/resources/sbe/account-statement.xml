@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Module 4 schema: an account statement with a repeating group of entries, a group nested inside each entry,
+    and a second group with a custom, smaller dimension type.
+-->
+<sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe"
+                   package="com.javanibble.statements.sbe"
+                   id="104"
+                   version="0"
+                   semanticVersion="1.0"
+                   description="Account statements"
+                   byteOrder="littleEndian">
+    <types>
+        <composite name="messageHeader" description="Message identifiers and length of message root">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="templateId" primitiveType="uint16"/>
+            <type name="schemaId" primitiveType="uint16"/>
+            <type name="version" primitiveType="uint16"/>
+        </composite>
+
+        <!-- The standard group header (Module 4.1): the size of one element and how many follow. -->
+        <composite name="groupSizeEncoding" description="Repeating group dimensions">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="numInGroup" primitiveType="uint16"/>
+        </composite>
+
+        <!-- A custom group header (Module 4.4): one byte for the count, and never more than 31 elements. -->
+        <composite name="dayGroupSize" description="Dimensions of a group with at most one element per day of a month">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="numInGroup" primitiveType="uint8" maxValue="31"/>
+        </composite>
+
+        <enum name="Direction" encodingType="char">
+            <validValue name="CREDIT">C</validValue>
+            <validValue name="DEBIT">D</validValue>
+        </enum>
+        <type name="TagCode" primitiveType="char" length="8" characterEncoding="US-ASCII"/>
+    </types>
+
+    <sbe:message name="AccountStatement" id="1" description="All bookings on one account in one period">
+        <!-- Fixed fields always come first ... -->
+        <field name="accountId" id="1" type="uint64"/>
+        <field name="statementNo" id="2" type="uint32"/>
+        <field name="openingBalanceCents" id="3" type="int64"/>
+        <field name="closingBalanceCents" id="4" type="int64"/>
+        <!-- ... then the groups, in this order (Module 4.3). -->
+        <group name="entries" id="10" dimensionType="groupSizeEncoding" description="One element per booking">
+            <field name="entryId" id="11" type="uint64"/>
+            <field name="amountCents" id="12" type="int64"/>
+            <field name="direction" id="13" type="Direction"/>
+            <field name="bookedAtEpochMillis" id="14" type="int64"/>
+            <!-- A nested group (Module 4.2): its elements follow each entry's own fields. -->
+            <group name="tags" id="15" dimensionType="groupSizeEncoding">
+                <field name="code" id="16" type="TagCode"/>
+            </group>
+        </group>
+        <group name="dailyBalances" id="20" dimensionType="dayGroupSize" description="End-of-day balances">
+            <field name="dayOfMonth" id="21" type="uint8"/>
+            <field name="balanceCents" id="22" type="int64"/>
+        </group>
+    </sbe:message>
+</sbe:messageSchema>

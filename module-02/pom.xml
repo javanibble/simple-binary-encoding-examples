@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.javanibble</groupId>
+		<artifactId>simple-binary-encoding-examples</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>module-02</artifactId>
+	<name>Module 2: Primitive Types and Fields</name>
+
+	<properties>
+		<!-- The schema SbeTool turns into the codecs in com.javanibble.payments.sbe. -->
+		<sbe.schemas>src/main/resources/sbe/card-authorisation.xml</sbe.schemas>
+	</properties>
+
+	<build>
+		<plugins>
+			<!-- Both plugins are configured in the parent: generate the codecs, then compile them with the module. -->
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

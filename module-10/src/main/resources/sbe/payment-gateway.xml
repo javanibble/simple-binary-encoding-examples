@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Module 10 schema: what the API gateway sees. The gateway itself never uses generated code; it
+    reads this schema (or its serialized IR) at runtime and decodes any message on the fly.
+-->
+<sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe"
+                   package="com.javanibble.gateway.sbe"
+                   id="110"
+                   version="0"
+                   semanticVersion="1.0"
+                   description="Payments seen by the API gateway"
+                   byteOrder="littleEndian">
+    <types>
+        <composite name="messageHeader" description="Message identifiers and length of message root">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="templateId" primitiveType="uint16"/>
+            <type name="schemaId" primitiveType="uint16"/>
+            <type name="version" primitiveType="uint16"/>
+        </composite>
+        <composite name="groupSizeEncoding" description="Repeating group dimensions">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="numInGroup" primitiveType="uint16"/>
+        </composite>
+        <composite name="varStringEncoding" description="UTF-8 text with a two-byte length">
+            <type name="length" primitiveType="uint16" maxValue="1024"/>
+            <type name="varData" primitiveType="uint8" length="0" characterEncoding="UTF-8"/>
+        </composite>
+        <composite name="varDataEncoding" description="Raw bytes with a two-byte length">
+            <type name="length" primitiveType="uint16" maxValue="1024"/>
+            <type name="varData" primitiveType="uint8" length="0"/>
+        </composite>
+        <composite name="Money" description="Minor units: the exponent is a constant and costs no bytes">
+            <type name="mantissa" primitiveType="int64"/>
+            <type name="exponent" primitiveType="int8" presence="constant">-2</type>
+        </composite>
+        <type name="MerchantCode" primitiveType="char" length="6" characterEncoding="US-ASCII"/>
+        <enum name="Currency" encodingType="uint8">
+            <validValue name="EUR">1</validValue>
+            <validValue name="GBP">2</validValue>
+            <validValue name="USD">3</validValue>
+        </enum>
+        <set name="RiskFlags" encodingType="uint8">
+            <choice name="newDevice">0</choice>
+            <choice name="highValue">1</choice>
+            <choice name="crossBorder">2</choice>
+        </set>
+    </types>
+
+    <sbe:message name="PaymentRequested" id="1" description="A client asked the gateway to move money">
+        <field name="paymentId" id="1" type="uint64"/>
+        <field name="amount" id="2" type="Money"/>
+        <field name="currency" id="3" type="Currency"/>
+        <field name="merchant" id="4" type="MerchantCode"/>
+        <field name="risk" id="5" type="RiskFlags"/>
+        <group name="splits" id="10" dimensionType="groupSizeEncoding">
+            <field name="accountId" id="11" type="uint64"/>
+            <field name="basisPoints" id="12" type="uint16"/>
+        </group>
+        <data name="reference" id="20" type="varStringEncoding"/>
+        <data name="signature" id="21" type="varDataEncoding"/>
+    </sbe:message>
+
+    <sbe:message name="PaymentSettled" id="2" description="The scheme confirmed the payment">
+        <field name="paymentId" id="1" type="uint64"/>
+        <field name="settledAtEpochMillis" id="2" type="int64"/>
+    </sbe:message>
+</sbe:messageSchema>

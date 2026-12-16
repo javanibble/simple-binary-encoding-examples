@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Module 9 schema: OAuth 2 token events. Its shared types come from common-types.xml through XInclude
+    (Module 9.5), and one field is named after a Java keyword (Module 9.4).
+-->
+<sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe"
+                   xmlns:xi="http://www.w3.org/2001/XInclude"
+                   package="com.javanibble.oauth.sbe"
+                   id="109"
+                   version="0"
+                   semanticVersion="1.0"
+                   description="OAuth 2 access token events"
+                   byteOrder="littleEndian">
+    <xi:include href="common-types.xml"/>
+    <types>
+        <enum name="TokenType" encodingType="uint8">
+            <validValue name="BEARER">0</validValue>
+            <validValue name="DPOP" description="Sender-constrained, RFC 9449">1</validValue>
+        </enum>
+        <enum name="RevocationReason" encodingType="uint8">
+            <validValue name="USER_LOGOUT">0</validValue>
+            <validValue name="CONSENT_REVOKED">1</validValue>
+            <validValue name="SUSPECTED_COMPROMISE">2</validValue>
+        </enum>
+    </types>
+
+    <sbe:message name="AccessTokenIssued" id="1" description="An access token was issued to a client">
+        <field name="tokenId" id="1" type="uint64"/>
+        <field name="clientId" id="2" type="uint64"/>
+        <field name="issuedAtEpochMillis" id="3" type="int64"/>
+        <field name="expiresInSeconds" id="4" type="uint32"/>
+        <field name="tokenType" id="5" type="TokenType"/>
+        <!-- "native" is a Java keyword: SbeTool refuses it unless sbe.keyword.append.token is set (Module 9.4). -->
+        <field name="native" id="6" type="BooleanType" description="Issued to a native (mobile or desktop) app"/>
+        <!-- Two groups, so the @GroupOrder annotation has something to order (Module 9.3). -->
+        <group name="scopes" id="10" dimensionType="groupSizeEncoding">
+            <data name="scope" id="11" type="shortAsciiEncoding"/>
+        </group>
+        <group name="audiences" id="20" dimensionType="groupSizeEncoding">
+            <data name="audience" id="21" type="shortAsciiEncoding"/>
+        </group>
+        <data name="subject" id="30" type="shortAsciiEncoding"/>
+    </sbe:message>
+
+    <sbe:message name="TokenRevoked" id="2" description="An access token was revoked before it expired">
+        <field name="tokenId" id="1" type="uint64"/>
+        <field name="revokedAtEpochMillis" id="2" type="int64"/>
+        <field name="reason" id="3" type="RevocationReason"/>
+    </sbe:message>
+</sbe:messageSchema>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Module 7 schema, version 0: the consent as it was first released. A copy of the file is kept so that the
+    build can generate the codecs an old consumer was compiled with (com.javanibble.consents.sbe.v0).
+    Compare it with consent.xml to see everything that version 1 added.
+-->
+<sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe"
+                   package="com.javanibble.consents.sbe.v0"
+                   id="107"
+                   version="0"
+                   semanticVersion="1.0"
+                   description="Open banking consents"
+                   byteOrder="littleEndian">
+    <types>
+        <composite name="messageHeader" description="Message identifiers and length of message root">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="templateId" primitiveType="uint16"/>
+            <type name="schemaId" primitiveType="uint16"/>
+            <type name="version" primitiveType="uint16"/>
+        </composite>
+        <composite name="groupSizeEncoding" description="Repeating group dimensions">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="numInGroup" primitiveType="uint16"/>
+        </composite>
+        <composite name="varStringEncoding" description="UTF-8 text">
+            <type name="length" primitiveType="uint32" maxValue="1073741824"/>
+            <type name="varData" primitiveType="uint8" length="0" characterEncoding="UTF-8"/>
+        </composite>
+
+        <enum name="ConsentStatus" encodingType="uint8">
+            <validValue name="AWAITING_AUTHORISATION">0</validValue>
+            <validValue name="AUTHORISED">1</validValue>
+            <validValue name="REVOKED">2</validValue>
+        </enum>
+        <set name="Permissions" encodingType="uint8">
+            <choice name="readAccounts">0</choice>
+            <choice name="readBalances">1</choice>
+            <choice name="readTransactions">2</choice>
+        </set>
+
+        <type name="Iban" primitiveType="char" length="34" characterEncoding="US-ASCII"/>
+    </types>
+
+    <sbe:message name="Consent" id="1" description="What a third party may do with a customer's accounts">
+        <field name="consentId" id="1" type="uint64"/>
+        <field name="customerId" id="2" type="uint64"/>
+        <field name="status" id="3" type="ConsentStatus"/>
+        <field name="permissions" id="4" type="Permissions"/>
+        <field name="expiresAtEpochMillis" id="5" type="int64"/>
+        <field name="channelCode" id="6" type="uint8" description="Where the consent was given"/>
+        <group name="accounts" id="10" dimensionType="groupSizeEncoding">
+            <field name="iban" id="11" type="Iban"/>
+        </group>
+        <data name="tppName" id="20" type="varStringEncoding"/>
+    </sbe:message>
+</sbe:messageSchema>

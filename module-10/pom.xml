@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.javanibble</groupId>
+		<artifactId>simple-binary-encoding-examples</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>module-10</artifactId>
+	<name>Module 10: IR, OTF and JSON</name>
+
+	<properties>
+		<!-- The tests use the generated codecs only to write messages; the gateway reads them without generated code. -->
+		<sbe.schemas>src/main/resources/sbe/payment-gateway.xml</sbe.schemas>
+	</properties>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<executions>
+					<!-- Serialized IR only, no Java (Module 10.2). It runs after the resources are copied, so
+					     payment-gateway.sbeir lands next to payment-gateway.xml on the classpath. -->
+					<execution>
+						<id>generate-serialized-ir</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<configuration>
+							<executable>${java.home}/bin/java</executable>
+							<classpathScope>compile</classpathScope>
+							<commandlineArgs>${agrona.jvm.options} -Dsbe.output.dir=${project.build.outputDirectory}/sbe -Dsbe.validation.warnings.fatal=true -Dsbe.generate.stubs=false -Dsbe.generate.ir=true -classpath %classpath uk.co.real_logic.sbe.SbeTool ${sbe.schemas}</commandlineArgs>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

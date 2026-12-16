@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.javanibble</groupId>
+		<artifactId>simple-binary-encoding-examples</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>module-09</artifactId>
+	<name>Module 9: Code Generation Options</name>
+
+	<properties>
+		<!-- The schema SbeTool turns into the codecs in com.javanibble.oauth.sbe; it includes common-types.xml. -->
+		<sbe.schemas>src/main/resources/sbe/oauth-tokens.xml</sbe.schemas>
+		<!-- Every Java option this module teaches, one per section:
+		     9.1 interfaces, 9.2 DTOs, 9.3 the @GroupOrder annotation, 9.4 keyword suffix and type packages, 9.5 XInclude.
+		     A keyword as a name is always a validation warning, so this module lets warnings pass (the last -D wins). -->
+		<sbe.generator.options>-Dsbe.validation.warnings.fatal=false -Dsbe.java.generate.interfaces=true -Dsbe.java.generate.dtos=true -Dsbe.java.generate.group-order.annotation=true -Dsbe.keyword.append.token=_ -Dsbe.types.package.override=true -Dsbe.xinclude.aware=true</sbe.generator.options>
+	</properties>
+
+	<build>
+		<plugins>
+			<!-- Both plugins are configured in the parent: generate the codecs, then compile them with the module. -->
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

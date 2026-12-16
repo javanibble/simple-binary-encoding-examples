@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Module 3 schema: a credit transfer built from composites (money, decimals, timestamps, parties),
+    enums with two encodings, a bit set and a constant enum field.
+-->
+<sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe"
+                   package="com.javanibble.transfers.sbe"
+                   id="103"
+                   version="0"
+                   semanticVersion="1.0"
+                   description="Credit transfers between two accounts"
+                   byteOrder="littleEndian">
+    <types>
+        <composite name="messageHeader" description="Message identifiers and length of message root">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="templateId" primitiveType="uint16"/>
+            <type name="schemaId" primitiveType="uint16"/>
+            <type name="version" primitiveType="uint16"/>
+        </composite>
+
+        <!-- Composites (Module 3.1): several types that travel together, with no header of their own. -->
+        <composite name="Money" description="An amount in minor units; the exponent is fixed, so only the mantissa is sent">
+            <type name="mantissa" primitiveType="int64"/>
+            <type name="exponent" primitiveType="int8" presence="constant">-2</type>
+        </composite>
+
+        <!-- Decimals and timestamps (Module 3.2): the conventions from the SBE specification. -->
+        <composite name="Decimal" description="A decimal with a floating exponent: value = mantissa * 10^exponent">
+            <type name="mantissa" primitiveType="int64"/>
+            <type name="exponent" primitiveType="int8"/>
+        </composite>
+        <composite name="UTCTimestampNanos" description="Nanoseconds since the Unix epoch, in UTC">
+            <type name="time" primitiveType="uint64"/>
+            <type name="unit" primitiveType="uint8" presence="constant">9</type>
+        </composite>
+        <type name="LocalMktDate" primitiveType="uint16" description="Days since 1970-01-01"/>
+
+        <!-- Enums (Module 3.3): one encoded as a number, one as a single character. -->
+        <enum name="CurrencyCode" encodingType="uint8">
+            <validValue name="EUR">1</validValue>
+            <validValue name="GBP">2</validValue>
+            <validValue name="USD">3</validValue>
+            <validValue name="CHF">4</validValue>
+        </enum>
+        <enum name="Scheme" encodingType="char">
+            <validValue name="SEPA_CT" description="SEPA Credit Transfer">S</validValue>
+            <validValue name="SEPA_INST" description="SEPA Instant Credit Transfer">I</validValue>
+            <validValue name="SWIFT" description="SWIFT MT103">W</validValue>
+        </enum>
+        <enum name="Channel" encodingType="uint8">
+            <validValue name="BRANCH">0</validValue>
+            <validValue name="ONLINE">1</validValue>
+            <validValue name="MOBILE">2</validValue>
+        </enum>
+
+        <!-- A set (Module 3.4): each choice is one bit of the uint8. -->
+        <set name="TransferFlags" encodingType="uint8">
+            <choice name="urgent">0</choice>
+            <choice name="instant">1</choice>
+            <choice name="payeeConfirmed">2</choice>
+            <choice name="sanctionsChecked">3</choice>
+        </set>
+
+        <!-- Refs and nested composites (Module 3.5): a type defined once, used in several places. -->
+        <type name="Iban" primitiveType="char" length="34" characterEncoding="US-ASCII"/>
+        <composite name="Party" description="One side of a transfer">
+            <ref name="iban" type="Iban"/>
+            <type name="bic" primitiveType="char" length="11" characterEncoding="US-ASCII"/>
+            <type name="country" primitiveType="char" length="2" characterEncoding="US-ASCII"/>
+        </composite>
+        <composite name="Route" description="Who pays and who is paid">
+            <ref name="debtor" type="Party"/>
+            <ref name="creditor" type="Party"/>
+        </composite>
+    </types>
+
+    <sbe:message name="CreditTransfer" id="1" description="Move money from the debtor's account to the creditor's">
+        <field name="transferId" id="1" type="uint64"/>
+        <field name="amount" id="2" type="Money"/>
+        <field name="currency" id="3" type="CurrencyCode"/>
+        <field name="fxRate" id="4" type="Decimal"/>
+        <field name="scheme" id="5" type="Scheme"/>
+        <field name="flags" id="6" type="TransferFlags"/>
+        <field name="createdAt" id="7" type="UTCTimestampNanos" epoch="unix" timeUnit="nanosecond"/>
+        <field name="executionDate" id="8" type="LocalMktDate"/>
+        <field name="route" id="9" type="Route"/>
+        <field name="channel" id="10" type="Channel" presence="constant" valueRef="Channel.ONLINE"/>
+    </sbe:message>
+</sbe:messageSchema>

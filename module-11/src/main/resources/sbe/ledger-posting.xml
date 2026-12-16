@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Module 11 schema: one fixed-size ledger posting. It is big-endian (network byte order) on purpose,
+    so every byte-order lesson shows a difference; the header follows the schema's byte order too.
+-->
+<sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe"
+                   package="com.javanibble.ledger.sbe"
+                   id="111"
+                   version="0"
+                   semanticVersion="1.0"
+                   description="Ledger postings in network byte order"
+                   byteOrder="bigEndian">
+    <types>
+        <composite name="messageHeader" description="Message identifiers and length of message root">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="templateId" primitiveType="uint16"/>
+            <type name="schemaId" primitiveType="uint16"/>
+            <type name="version" primitiveType="uint16"/>
+        </composite>
+        <enum name="EntrySide" encodingType="char">
+            <validValue name="DEBIT">D</validValue>
+            <validValue name="CREDIT">C</validValue>
+        </enum>
+    </types>
+
+    <sbe:message name="LedgerPosting" id="1" description="Money moved into or out of one account">
+        <field name="postingId" id="1" type="uint64"/>
+        <field name="accountId" id="2" type="uint64"/>
+        <field name="amountCents" id="3" type="int64"/>
+        <field name="side" id="4" type="EntrySide"/>
+        <field name="postedAtNanos" id="5" type="int64"/>
+    </sbe:message>
+</sbe:messageSchema>

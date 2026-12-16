@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.javanibble</groupId>
+		<artifactId>simple-binary-encoding-examples</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>module-07</artifactId>
+	<name>Module 7: Schema Evolution</name>
+
+	<properties>
+		<!-- Version 1 of the schema, and a wrongly evolved copy of it for Module 7.5. -->
+		<sbe.schemas>src/main/resources/sbe/consent.xml src/main/resources/sbe/consent-broken.xml</sbe.schemas>
+	</properties>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>exec-maven-plugin</artifactId>
+				<executions>
+					<!-- Version 0, as an old consumer compiled it. It decodes enum values it doesn't know as
+					     SBE_UNKNOWN instead of throwing (Module 7.4). -->
+					<execution>
+						<id>generate-version-0-codecs</id>
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<configuration>
+							<executable>${java.home}/bin/java</executable>
+							<classpathScope>compile</classpathScope>
+							<commandlineArgs>${agrona.jvm.options} -Dsbe.output.dir=${sbe.output.dir} -Dsbe.validation.warnings.fatal=true -Dsbe.decode.unknown.enum.values=true -classpath %classpath uk.co.real_logic.sbe.SbeTool src/main/resources/sbe/consent-v0.xml</commandlineArgs>
+						</configuration>
+					</execution>
+					<!-- Version 1 cut back to version 0 by SbeTool itself, into another package (Module 7.5). -->
+					<execution>
+						<id>generate-transformed-codecs</id>
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<configuration>
+							<executable>${java.home}/bin/java</executable>
+							<classpathScope>compile</classpathScope>
+							<commandlineArgs>${agrona.jvm.options} -Dsbe.output.dir=${sbe.output.dir} -Dsbe.validation.warnings.fatal=true -Dsbe.schema.transform.version=107:0 -Dsbe.target.namespace=com.javanibble.consents.sbe.transformed -classpath %classpath uk.co.real_logic.sbe.SbeTool src/main/resources/sbe/consent.xml</commandlineArgs>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

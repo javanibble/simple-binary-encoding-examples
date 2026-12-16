@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Module 9.5: types shared by several schemas, kept in their own file and pulled in with XInclude.
+    The package attribute (Module 9.4) puts their codecs in their own Java package, but only when SbeTool runs
+    with sbe.types.package.override=true; otherwise they land in the schema's package.
+-->
+<types package="com.javanibble.oauth.sbe.common">
+    <composite name="messageHeader" description="Message identifiers and length of message root">
+        <type name="blockLength" primitiveType="uint16"/>
+        <type name="templateId" primitiveType="uint16"/>
+        <type name="schemaId" primitiveType="uint16"/>
+        <type name="version" primitiveType="uint16"/>
+    </composite>
+    <composite name="groupSizeEncoding" description="Repeating group dimensions">
+        <type name="blockLength" primitiveType="uint16"/>
+        <type name="numInGroup" primitiveType="uint16"/>
+    </composite>
+    <composite name="shortAsciiEncoding" description="ASCII text of up to 254 bytes">
+        <type name="length" primitiveType="uint8" maxValue="254"/>
+        <type name="varData" primitiveType="uint8" length="0" characterEncoding="US-ASCII"/>
+    </composite>
+    <enum name="BooleanType" encodingType="uint8">
+        <validValue name="FALSE">0</validValue>
+        <validValue name="TRUE">1</validValue>
+    </enum>
+</types>
